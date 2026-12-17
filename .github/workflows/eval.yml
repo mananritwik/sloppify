@@ -22,6 +22,8 @@ jobs:
           node --check eval-signals.mjs
           node --check golden-eval.mjs
           node --check golden-eval-rules.mjs
+      - name: Inline llms.txt / robots.txt copies match the files
+        run: node check-inline-copies.mjs
 
   rules-eval:
     runs-on: ubuntu-latest

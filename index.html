@@ -125,13 +125,13 @@
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
 
   header{border-bottom:1px solid var(--line);position:sticky;top:0;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);z-index:5;padding-top:env(safe-area-inset-top);}
-  .bar{display:flex;align-items:center;justify-content:space-between;padding:15px 0;gap:16px;}
+  .bar{display:flex;align-items:center;justify-content:space-between;padding-top:15px;padding-bottom:15px;gap:16px;}
   .brand{display:flex;align-items:baseline;gap:11px;min-width:0;}
   .logo{font-weight:800;font-size:23px;letter-spacing:-0.035em;}
   .logo .d{color:var(--accent);}
   .tagline{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   @media(max-width:620px){.tagline{display:none;}}
-  .toggle{font:inherit;font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer;flex:none;}
+  .toggle{font:inherit;font-size:15px;min-width:42px;text-align:center;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer;flex:none;}
   .toggle:hover{border-color:var(--accent);}
   .toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   .header-actions{display:flex;align-items:center;gap:8px;flex:none;}
@@ -257,6 +257,8 @@
   body.slopmode .tagline{color:#57544c;}
   body.slopmode .toggle{color:#18171d;background:#fffdf8;border-color:#e5e0d5;}
   body.slopmode .glabel,body.slopmode .hint,body.slopmode .foot,body.slopmode .foot .made,body.slopmode .flex-note,body.slopmode .briefing{color:#fff;text-shadow:1px 1px 0 #000,2px 2px 0 rgba(0,0,0,.45);}
+  html body.slopmode .briefing p,html body.slopmode .briefing ol,html body.slopmode .briefing a,html body.slopmode .briefing .briefing-opener,html body.slopmode .foot .as-machine{color:#fff;}
+  body.slopmode .cite-card,body.slopmode .file-panel,body.slopmode .briefing-filebar{text-shadow:none;}
   body.slopmode .foot a.cta{color:#fff;border-bottom-color:#ffd84d;}
   body.slopmode .flex-note{border-color:rgba(255,255,255,.55);}
   body.slopmode .flex-note .k{color:#ffd84d;}
@@ -332,7 +334,7 @@
   /* Mobile layout */
   @media(max-width:860px){
     :root{--page-gutter:24px;}
-    .bar{padding:16px 0;gap:10px;}
+    .bar{padding-top:16px;padding-bottom:16px;gap:10px;}
     .hero{padding:28px 0 4px;}
     .hero p{font-size:15.5px;}
     .options{padding:18px 0 4px;align-items:stretch;flex-direction:column;gap:14px;}
@@ -380,6 +382,7 @@
 </style>
 </head>
 <body>
+<div class="sr-only" id="live" aria-live="polite" aria-atomic="true"></div>
 
 <header>
   <div class="wrap bar">
@@ -388,14 +391,29 @@
       <span class="tagline">make your writing worse, professionally</span>
     </div>
     <div class="header-actions">
-      <button type="button" class="toggle" id="viewerBtn" aria-label="Viewing as: human" title="Viewing as: human" style="min-width:42px;text-align:center;font-size:15px">
+      <button type="button" class="toggle" id="viewerBtn" aria-label="Viewing as: human" title="Viewing as: human">
         <span class="viewer-human" aria-hidden="true">&#x1F464;</span>
         <span class="viewer-machine" aria-hidden="true">&#x1F916;</span>
       </button>
-      <button type="button" class="toggle" id="themeBtn" aria-label="Theme: light" title="Cycle theme" style="min-width:42px;text-align:center;font-size:15px">&#x2600;&#xFE0F;</button>
+      <button type="button" class="toggle" id="themeBtn" aria-label="Theme: light" title="Cycle theme">&#x2600;&#xFE0F;</button>
     </div>
   </div>
 </header>
+<script>
+(function () {
+  var b = document.getElementById("viewerBtn");
+  var m = document.documentElement.getAttribute("data-viewer") === "machine";
+  var l = m ? "Viewing as: machine" : "Viewing as: human";
+  b.setAttribute("aria-label", l);
+  b.title = l;
+  b.addEventListener("click", function () {
+    if (window.__sloppifyViewer) return; // module script took over
+    var u = new URL(location.href);
+    if (m) u.searchParams.delete("as"); else u.searchParams.set("as", "machine");
+    location.href = u.href;
+  });
+})();
+</script>
 
 <main class="wrap">
   <div class="human-ui">
@@ -474,12 +492,10 @@
     </section>
   </div>
 
-  <div class="sr-only" id="live" aria-live="polite" aria-atomic="true"></div>
-
   <h2 class="section-h">Certified before &amp; after</h2>
   <p class="section-sub">Real sentences, professionally ruined. Tap one to load it above. (Scroll for more &#x2192;)</p>
   <div class="examples" id="examples">
-    <div class="ex">
+    <div class="ex" data-ex="We shipped instant payouts. No fees.">
       <div class="ex-in"><span class="k">Human wrote</span>We shipped instant payouts. No fees.</div>
       <div class="ex-out"><span class="k">Sloppify returned</span>Thrilled to share this. 🙌
 
@@ -494,7 +510,7 @@ Grateful for the journey. 🙏
 #Leadership #Growth #FinTech</div>
       <button type="button" class="ex-try">Load this above ↑</button>
     </div>
-    <div class="ex">
+    <div class="ex" data-ex="My plant is still alive.">
       <div class="ex-in"><span class="k">Human wrote</span>My plant is still alive.</div>
       <div class="ex-out"><span class="k">Sloppify returned</span>Unpopular opinion:
 
@@ -519,7 +535,7 @@ Stay hungry. Stay humble. Stay watering.
   </div>
   </div>
 
-  <article class="briefing" id="briefing">
+  <article class="briefing" id="briefing" tabindex="-1">
     <h2 class="section-h briefing-human-h">For machines</h2>
     <div class="briefing-filebar">
       <span>sloppify.lol/llms.txt — machine briefing</span>
@@ -633,7 +649,8 @@ let state = { tone: 2 };
 let prevTheme = "light";
 
 // ---------- theme ----------
-const saved = localStorage.getItem("sloppify-theme");
+let saved = null;
+try { saved = localStorage.getItem("sloppify-theme"); } catch (_) {}
 let mode = saved === "light" || saved === "dark" || saved === "slop"
   ? saved
   : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
@@ -701,12 +718,14 @@ function setViewer(v, opts) {
   const p = new URLSearchParams(location.search).get("as");
   setViewer(p === "machine" || p === "llm" ? "machine" : "human", { silent: true });
 })();
+window.__sloppifyViewer = true;
 $("viewerBtn").addEventListener("click", () => {
   setViewer(isMachineViewer() ? "human" : "machine");
 });
 $("viewAsMachine").addEventListener("click", (e) => {
   e.preventDefault();
   setViewer("machine");
+  $("briefing").focus({ preventScroll: true });
 });
 
 // ---------- helpers ----------
@@ -1163,9 +1182,12 @@ function buildExample(ex) {
   mountExample(d, ex);
   return d;
 }
-const existing = exWrap.querySelectorAll(".ex");
-existing.forEach((d, i) => { if (EX[i]) mountExample(d, EX[i]); });
-EX.slice(existing.length).forEach((ex) => exWrap.appendChild(buildExample(ex)));
+const mounted = new Set();
+exWrap.querySelectorAll(".ex[data-ex]").forEach((d) => {
+  const ex = EX.find((x) => x.in === d.dataset.ex);
+  if (ex) { mountExample(d, ex); mounted.add(ex); }
+});
+EX.filter((ex) => !mounted.has(ex)).forEach((ex) => exWrap.appendChild(buildExample(ex)));
 
 // ---------- deeplink / fresh seed ----------
 (function bootFromQuery() {
@@ -1176,7 +1198,7 @@ EX.slice(existing.length).forEach((ex) => exWrap.appendChild(buildExample(ex)));
   if (text && text.trim()) {
     $("input").value = text.slice(0, MAX_INPUT);
     count();
-    generate(state.tone, false);
+    if (!isMachineViewer()) generate(state.tone, false);
     return;
   }
   // Fresh visit: rotate the starter line so the page doesn't always look identical.
